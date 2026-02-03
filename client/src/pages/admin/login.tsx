@@ -72,7 +72,7 @@ export default function AdminLogin() {
                     <FormItem>
                       <FormLabel>Email</FormLabel>
                       <FormControl>
-                        <Input type="email" placeholder="admin@homeohealth.com" {...field} data-testid="input-admin-email" />
+                        <Input type="email" placeholder="admin@homeohealth.com" autoComplete="email" {...field} data-testid="input-admin-email" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -85,7 +85,7 @@ export default function AdminLogin() {
                     <FormItem>
                       <FormLabel>Password</FormLabel>
                       <FormControl>
-                        <Input type="password" placeholder="Enter password" {...field} data-testid="input-admin-password" />
+                        <Input type="password" placeholder="Enter password" autoComplete="current-password" {...field} data-testid="input-admin-password" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

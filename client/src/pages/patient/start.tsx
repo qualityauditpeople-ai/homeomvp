@@ -195,7 +195,7 @@ export default function PatientStart() {
                           <FormItem>
                             <FormLabel>Phone Number</FormLabel>
                             <FormControl>
-                              <Input placeholder="Enter your phone number" {...field} data-testid="input-login-phone" />
+                              <Input placeholder="Enter your phone number" autoComplete="tel" {...field} data-testid="input-login-phone" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -208,7 +208,7 @@ export default function PatientStart() {
                           <FormItem>
                             <FormLabel>Password</FormLabel>
                             <FormControl>
-                              <Input type="password" placeholder="Enter password" {...field} data-testid="input-login-password" />
+                              <Input type="password" placeholder="Enter password" autoComplete="current-password" {...field} data-testid="input-login-password" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -233,7 +233,7 @@ export default function PatientStart() {
                           <FormItem>
                             <FormLabel>Full Name</FormLabel>
                             <FormControl>
-                              <Input placeholder="Your full name" {...field} data-testid="input-register-name" />
+                              <Input placeholder="Your full name" autoComplete="name" {...field} data-testid="input-register-name" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -246,7 +246,7 @@ export default function PatientStart() {
                           <FormItem>
                             <FormLabel>Phone Number</FormLabel>
                             <FormControl>
-                              <Input placeholder="Your phone number" {...field} data-testid="input-register-phone" />
+                              <Input placeholder="Your phone number" autoComplete="tel" {...field} data-testid="input-register-phone" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -259,7 +259,7 @@ export default function PatientStart() {
                           <FormItem>
                             <FormLabel>Email (Optional)</FormLabel>
                             <FormControl>
-                              <Input type="email" placeholder="your@email.com" {...field} data-testid="input-register-email" />
+                              <Input type="email" placeholder="your@email.com" autoComplete="email" {...field} data-testid="input-register-email" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -272,7 +272,7 @@ export default function PatientStart() {
                           <FormItem>
                             <FormLabel>Password</FormLabel>
                             <FormControl>
-                              <Input type="password" placeholder="Create a password" {...field} data-testid="input-register-password" />
+                              <Input type="password" placeholder="Create a password" autoComplete="new-password" {...field} data-testid="input-register-password" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>

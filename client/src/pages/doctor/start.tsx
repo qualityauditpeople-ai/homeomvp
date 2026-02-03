@@ -153,7 +153,7 @@ export default function DoctorStart() {
                           <FormItem>
                             <FormLabel>Email</FormLabel>
                             <FormControl>
-                              <Input type="email" placeholder="doctor@example.com" {...field} data-testid="input-doctor-login-email" />
+                              <Input type="email" placeholder="doctor@example.com" autoComplete="email" {...field} data-testid="input-doctor-login-email" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -166,7 +166,7 @@ export default function DoctorStart() {
                           <FormItem>
                             <FormLabel>Password</FormLabel>
                             <FormControl>
-                              <Input type="password" placeholder="Enter password" {...field} data-testid="input-doctor-login-password" />
+                              <Input type="password" placeholder="Enter password" autoComplete="current-password" {...field} data-testid="input-doctor-login-password" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -191,7 +191,7 @@ export default function DoctorStart() {
                           <FormItem>
                             <FormLabel>Full Name</FormLabel>
                             <FormControl>
-                              <Input placeholder="Dr. John Doe" {...field} data-testid="input-doctor-register-name" />
+                              <Input placeholder="Dr. John Doe" autoComplete="name" {...field} data-testid="input-doctor-register-name" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -204,7 +204,7 @@ export default function DoctorStart() {
                           <FormItem>
                             <FormLabel>Email</FormLabel>
                             <FormControl>
-                              <Input type="email" placeholder="doctor@example.com" {...field} data-testid="input-doctor-register-email" />
+                              <Input type="email" placeholder="doctor@example.com" autoComplete="email" {...field} data-testid="input-doctor-register-email" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -217,7 +217,7 @@ export default function DoctorStart() {
                           <FormItem>
                             <FormLabel>Phone Number</FormLabel>
                             <FormControl>
-                              <Input placeholder="Your phone number" {...field} data-testid="input-doctor-register-phone" />
+                              <Input placeholder="Your phone number" autoComplete="tel" {...field} data-testid="input-doctor-register-phone" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -230,7 +230,7 @@ export default function DoctorStart() {
                           <FormItem>
                             <FormLabel>Password</FormLabel>
                             <FormControl>
-                              <Input type="password" placeholder="Create a password" {...field} data-testid="input-doctor-register-password" />
+                              <Input type="password" placeholder="Create a password" autoComplete="new-password" {...field} data-testid="input-doctor-register-password" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
