@@ -63,6 +63,20 @@ export default function AdminVerifications() {
 
   const handleAction = (action: "approve" | "reject" | "request_changes") => {
     if (!selectedDoctor) return;
+    
+    // Require reason for rejection or change requests
+    if ((action === "reject" || action === "request_changes") && !reviewNotes.trim()) {
+      toast({ 
+        title: "Reason Required", 
+        description: action === "reject" 
+          ? "Please provide a reason for rejecting this doctor."
+          : "Please specify what changes are needed.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setDialogAction(action);
     reviewMutation.mutate({
       doctorId: selectedDoctor.id,
       decision: action,
@@ -217,14 +231,22 @@ export default function AdminVerifications() {
                 </div>
 
                 <div>
-                  <Label>Review Notes (Optional)</Label>
+                  <Label>
+                    Review Notes 
+                    <span className="text-muted-foreground font-normal ml-1">
+                      (Required for rejection or change requests)
+                    </span>
+                  </Label>
                   <Textarea
                     value={reviewNotes}
                     onChange={(e) => setReviewNotes(e.target.value)}
-                    placeholder="Add any notes about your decision..."
-                    className="mt-2"
+                    placeholder="For rejection: Explain why the application was rejected. For changes: Specify what documents or information are needed."
+                    className="mt-2 min-h-[100px]"
                     data-testid="input-review-notes"
                   />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    These notes will be visible to the doctor
+                  </p>
                 </div>
               </div>
             )}

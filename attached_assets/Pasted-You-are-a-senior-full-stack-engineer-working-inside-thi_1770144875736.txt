@@ -1,0 +1,98 @@
+You are a senior full-stack engineer working inside this existing Replit project.
+The app is already working. Your task is to IMPLEMENT SPECIFIC UX + SAFETY + AUDIT improvements WITHOUT breaking current flows.
+
+IMPORTANT RULES
+- Do NOT refactor the whole codebase.
+- Keep changes incremental and safe.
+- After each change, run the app and verify the acceptance criteria.
+- If you need new env vars, add them to .env.example and keep defaults for local/dev.
+- Preserve existing routes and DB schema as much as possible; only add fields/tables if necessary.
+
+OBJECTIVE
+Implement the following “Practo-style” patient UX & compliance improvements and doctor/admin audit integrity:
+
+A) PATIENT UX + TRUST (MUST)
+1) Consent checkbox + age handling
+   - During patient registration, add:
+     a) checkbox: “I consent to an online consultation and to sharing my information with the doctor for medical advice.”
+     b) field: date of birth OR age (number).
+   - If patient is under 18: show a guardian section (guardian name + phone) and require guardian consent checkbox.
+   - Persist consent timestamp(s) and age/guardian details in DB.
+   - Show a one-line disclaimer: “Not for emergencies.”
+
+2) Verified Doctor badge everywhere
+   - When a doctor is assigned, display: “Dr. ___ (Verified Homeopathy Doctor)” with a ✔ badge.
+   - Show this in:
+     a) patient consult screen
+     b) waiting screen
+     c) prescription view + PDF header
+   - Only show verified badge if doctor.status is VERIFIED_APPROVED or ACTIVE.
+
+3) Intake progress indicator + skip for sensitive questions
+   - In Fresh Consultation intake, show “Question X of Y”.
+   - Allow “Skip” button for sensitive questions (mental health, sexual health, substance use). Skipped answers should be saved as null with a “skipped: true” flag.
+
+4) Waiting reassurance + ETA
+   - After intake completion and before doctor connection, show:
+     “Your case is being reviewed by a verified doctor. Estimated wait: ~2 minutes.”
+   - If no doctors available, show:
+     “All doctors are busy. You are in queue. We will connect you soon.” and keep polling/refreshing queue status.
+
+5) Pricing transparency before consult begins
+   - Before patient starts Fresh Consultation, show:
+     “Consultation fee ₹X • Pay only after prescription is ready.”
+   - Fee should come from a config table or constants already used; if missing, add a simple fee config.
+
+6) Prescription summary BEFORE PDF
+   - After payment success, show a short, patient-friendly summary:
+     - medicine names
+     - how to take
+     - duration
+     - follow-up date
+   - Then provide “Download PDF” button.
+
+7) Expected improvement timeline (doctor optional field)
+   - Add an optional doctor field in prescription editor:
+     “Expected improvement timeline (e.g., 5–7 days)”
+   - Show it in patient summary and PDF.
+
+B) DOCTOR/ADMIN AUDIT INTEGRITY (MUST)
+8) Prescription locking + versioning
+   - Once doctor submits final prescription, lock it (no silent edits).
+   - If doctor needs to change, create a NEW version (v2, v3) with reason note.
+   - Maintain an audit trail of who changed what and when.
+
+9) Admin verification decision reasons + notifications
+   - In admin doctor verification screen, add a reason dropdown + notes for:
+     Approve / Reject / Changes requested.
+   - After decision, notify doctor (in-app notification is fine; email optional).
+   - Persist decision in DoctorVerificationReview.
+
+C) NICE-TO-HAVE (if time, do after A & B)
+10) Language preference (Hindi/English/Hinglish)
+    - Ask once and store. Use it to choose UI strings (basic mapping is enough).
+
+IMPLEMENTATION PLAN (required)
+Before coding, print a brief plan:
+- list files you will change
+- list DB changes (if any)
+- how you will test each item
+
+ACCEPTANCE CRITERIA / TESTS (must pass)
+1) Patient registration cannot continue without consent checkbox.
+2) Under-18 triggers guardian fields and guardian consent requirement.
+3) Verified badge appears for ACTIVE/VERIFIED doctors, not for unverified.
+4) Fresh intake shows Question X of Y and Skip works for sensitive questions.
+5) After intake, waiting screen shows ETA text; if no doctors, shows queue message.
+6) Fee is clearly shown before starting consult and is consistent.
+7) After payment, patient sees summary and can download PDF.
+8) Doctor cannot edit a submitted prescription without creating a new version with reason.
+9) Admin decision requires reason; doctor can see outcome + notes.
+
+DO NOT BREAK
+- Existing patient->case creation
+- Doctor assignment
+- Payment gating (prescription must remain locked behind verified payment)
+- Existing routes and login
+
+Now proceed: implement A then B. After each group, verify the acceptance criteria by running the app and describing what you checked.

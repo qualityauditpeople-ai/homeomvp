@@ -9,7 +9,7 @@ import { patientRegisterSchema, doctorRegisterSchema, doctorOnboardingSchema, lo
 import fs from "fs";
 import path from "path";
 
-const JWT_SECRET = process.env.SESSION_SECRET;
+const JWT_SECRET: string = process.env.SESSION_SECRET || "";
 if (!JWT_SECRET) {
   throw new Error("SESSION_SECRET environment variable is required");
 }
@@ -313,7 +313,25 @@ export async function registerRoutes(
       }
       
       const hashedPassword = await bcrypt.hash(data.password, 10);
-      const patient = await storage.createPatient({ ...data, password: hashedPassword });
+      const now = new Date();
+      
+      const patientData: any = {
+        name: data.name,
+        phone: data.phone,
+        email: data.email,
+        password: hashedPassword,
+        age: data.age,
+        dateOfBirth: data.dateOfBirth,
+        gender: data.gender,
+        consentGiven: data.consentGiven,
+        consentTimestamp: data.consentGiven ? now : null,
+        guardianName: data.guardianName,
+        guardianPhone: data.guardianPhone,
+        guardianConsentGiven: data.guardianConsentGiven,
+        guardianConsentTimestamp: data.guardianConsentGiven ? now : null,
+      };
+      
+      const patient = await storage.createPatient(patientData);
       
       const token = jwt.sign({ id: patient.id, role: "patient" }, JWT_SECRET, { expiresIn: "7d" });
       res.cookie("token", token, { httpOnly: true, maxAge: 7 * 24 * 60 * 60 * 1000 });
@@ -440,7 +458,7 @@ export async function registerRoutes(
       if (activeCase.doctorId) {
         const d = await storage.getDoctorById(activeCase.doctorId);
         if (d) {
-          doctor = { id: d.id, name: d.name, qualification: d.qualification };
+          doctor = { id: d.id, name: d.name, qualification: d.qualification, status: d.status };
         }
       }
       
@@ -888,11 +906,18 @@ export async function registerRoutes(
   app.post("/api/doctor/case/:id/prescription", authMiddleware(["doctor"]), async (req: AuthenticatedRequest, res) => {
     try {
       const { id } = req.params;
-      const { medicines, advice, followUpDays } = req.body;
+      const { medicines, advice, followUpDays, expectedImprovementTimeline } = req.body;
       
       const caseData = await storage.getCaseById(id);
       if (!caseData || caseData.doctorId !== req.user!.id) {
         return res.status(404).json({ message: "Case not found" });
+      }
+      
+      // Check if prescription is already locked (payment completed)
+      if (caseData.state === "payment_success_prescription_released" || 
+          caseData.state === "medicine_order_offered" ||
+          caseData.state === "completed") {
+        return res.status(400).json({ message: "Prescription is locked after payment. Cannot modify." });
       }
       
       const followUpDate = new Date();
@@ -904,6 +929,7 @@ export async function registerRoutes(
         medicines,
         advice,
         followUpDate,
+        expectedImprovementTimeline: expectedImprovementTimeline || null,
         isDraft: false,
       });
       
@@ -986,6 +1012,15 @@ export async function registerRoutes(
     try {
       const { id } = req.params;
       const { decision, notes } = req.body;
+      
+      // Require notes for rejection or change requests
+      if ((decision === "reject" || decision === "request_changes") && (!notes || !notes.trim())) {
+        return res.status(400).json({ 
+          message: decision === "reject" 
+            ? "Please provide a reason for rejecting this doctor." 
+            : "Please specify what changes are needed." 
+        });
+      }
       
       const newStatus = decision === "approve" ? "approved" : decision === "reject" ? "rejected" : "pending";
       

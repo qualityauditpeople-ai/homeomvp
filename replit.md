@@ -4,6 +4,16 @@
 A comprehensive healthcare platform MVP featuring three portals (patient, doctor, admin) with AI-driven intake questionnaires, doctor assignment, prescription management with PDF generation, simulated payment flow, and pharmacy integration. The platform uses a state machine to orchestrate the consultation workflow from patient intake through prescription delivery.
 
 ## Recent Changes
+- **February 2026**: Practo-style UX enhancements
+  - **Verified Doctor Badge**: Green badge with BadgeCheck icon for approved doctors
+  - **Intake Progress Indicator**: Shows "Question X of 8" during health assessment
+  - **Waiting Screen ETA**: ~2 minute estimate with reassurance about verified practitioners
+  - **Pricing Transparency**: ₹500 consultation fee shown upfront before starting
+  - **Enhanced Prescription Summary**: Shows expected improvement timeline, doctor info with verified badge
+  - **Doctor Assigned Card**: Visual confirmation when doctor is assigned
+  - **Expected Improvement Timeline**: Doctors can set when patients should expect to feel better
+  - **Prescription Locking**: Prescriptions cannot be edited after payment is released
+  - **Admin Review Reasons**: Required notes for rejection/change requests with visibility notice
 - **February 2026**: Initial MVP build complete with all three portals
 - Database schema with 14+ tables for patients, doctors, cases, prescriptions, payments
 - Healthcare-themed UI with green color palette (hsl 160 70% 38%)

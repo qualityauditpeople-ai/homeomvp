@@ -38,6 +38,7 @@ export default function DoctorCaseView() {
   ]);
   const [advice, setAdvice] = useState("");
   const [followUpDays, setFollowUpDays] = useState(14);
+  const [expectedImprovement, setExpectedImprovement] = useState("2-3 weeks");
   const [chatMessage, setChatMessage] = useState("");
 
   const caseId = params?.id;
@@ -61,6 +62,9 @@ export default function DoctorCaseView() {
     if (caseDetails?.prescription?.advice) {
       setAdvice(caseDetails.prescription.advice);
     }
+    if ((caseDetails?.prescription as any)?.expectedImprovementTimeline) {
+      setExpectedImprovement((caseDetails?.prescription as any).expectedImprovementTimeline);
+    }
   }, [caseDetails?.prescription]);
 
   const sendMessageMutation = useMutation({
@@ -83,6 +87,7 @@ export default function DoctorCaseView() {
         medicines: medicines.filter(m => m.name.trim()),
         advice,
         followUpDays,
+        expectedImprovementTimeline: expectedImprovement,
       });
       return res.json();
     },
@@ -449,15 +454,30 @@ export default function DoctorCaseView() {
                     />
                   </div>
 
-                  <div>
-                    <Label>Follow-up After (Days)</Label>
-                    <Input
-                      type="number"
-                      value={followUpDays}
-                      onChange={(e) => setFollowUpDays(parseInt(e.target.value) || 14)}
-                      disabled={isPrescriptionSubmitted}
-                      className="w-32"
-                    />
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label>Expected Improvement Timeline</Label>
+                      <Input
+                        value={expectedImprovement}
+                        onChange={(e) => setExpectedImprovement(e.target.value)}
+                        disabled={isPrescriptionSubmitted}
+                        placeholder="e.g., 2-3 weeks"
+                        data-testid="input-expected-improvement"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        When patient should expect to feel better
+                      </p>
+                    </div>
+                    <div>
+                      <Label>Follow-up After (Days)</Label>
+                      <Input
+                        type="number"
+                        value={followUpDays}
+                        onChange={(e) => setFollowUpDays(parseInt(e.target.value) || 14)}
+                        disabled={isPrescriptionSubmitted}
+                        className="w-32"
+                      />
+                    </div>
                   </div>
                 </div>
               </CardContent>

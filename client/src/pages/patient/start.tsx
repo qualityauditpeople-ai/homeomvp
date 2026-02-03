@@ -1,15 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Heart, Leaf, Shield, Clock, MessageCircle, Phone, Video, ArrowRight, Loader2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Heart, Leaf, Shield, Clock, MessageCircle, Phone, Video, ArrowRight, Loader2, AlertTriangle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { useAuth } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -24,8 +25,23 @@ const registerSchema = z.object({
   phone: z.string().min(10, "Enter valid phone number"),
   email: z.string().email("Enter valid email").optional().or(z.literal("")),
   password: z.string().min(6, "Password must be at least 6 characters"),
-  age: z.string().optional(),
+  age: z.string().min(1, "Age is required"),
   gender: z.string().optional(),
+  consentGiven: z.boolean().refine(val => val === true, { message: "You must consent to continue" }),
+  guardianName: z.string().optional(),
+  guardianPhone: z.string().optional(),
+  guardianConsentGiven: z.boolean().optional(),
+}).refine((data) => {
+  const age = parseInt(data.age);
+  if (age < 18) {
+    return data.guardianName && data.guardianName.length >= 2 && 
+           data.guardianPhone && data.guardianPhone.length >= 10 &&
+           data.guardianConsentGiven === true;
+  }
+  return true;
+}, {
+  message: "Guardian details and consent are required for patients under 18",
+  path: ["guardianConsentGiven"],
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
@@ -36,6 +52,7 @@ export default function PatientStart() {
   const { setUser } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [isMinor, setIsMinor] = useState(false);
 
   const loginForm = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -44,8 +61,26 @@ export default function PatientStart() {
 
   const registerForm = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", phone: "", email: "", password: "", age: "", gender: "" },
+    defaultValues: { 
+      name: "", 
+      phone: "", 
+      email: "", 
+      password: "", 
+      age: "", 
+      gender: "",
+      consentGiven: false,
+      guardianName: "",
+      guardianPhone: "",
+      guardianConsentGiven: false,
+    },
   });
+
+  const watchedAge = registerForm.watch("age");
+  
+  useEffect(() => {
+    const age = parseInt(watchedAge || "0");
+    setIsMinor(age > 0 && age < 18);
+  }, [watchedAge]);
 
   const onLogin = async (values: LoginValues) => {
     setIsLoading(true);
@@ -69,6 +104,10 @@ export default function PatientStart() {
         ...values,
         age: values.age ? parseInt(values.age) : undefined,
         email: values.email || undefined,
+        consentGiven: values.consentGiven,
+        guardianName: isMinor ? values.guardianName : undefined,
+        guardianPhone: isMinor ? values.guardianPhone : undefined,
+        guardianConsentGiven: isMinor ? values.guardianConsentGiven : undefined,
       };
       const res = await apiRequest("POST", "/api/auth/patient/register", payload);
       const data = await res.json();
@@ -245,9 +284,9 @@ export default function PatientStart() {
                           name="age"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Age (Optional)</FormLabel>
+                              <FormLabel>Age *</FormLabel>
                               <FormControl>
-                                <Input type="number" placeholder="Age" {...field} data-testid="input-register-age" />
+                                <Input type="number" placeholder="Your age" {...field} data-testid="input-register-age" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -267,6 +306,92 @@ export default function PatientStart() {
                           )}
                         />
                       </div>
+                      
+                      {isMinor && (
+                        <div className="p-4 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 space-y-4">
+                          <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
+                            <AlertTriangle className="w-4 h-4" />
+                            <span className="font-medium text-sm">Guardian Information Required (Under 18)</span>
+                          </div>
+                          <FormField
+                            control={registerForm.control}
+                            name="guardianName"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Guardian Name *</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Guardian's full name" {...field} data-testid="input-register-guardian-name" />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={registerForm.control}
+                            name="guardianPhone"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Guardian Phone *</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Guardian's phone number" {...field} data-testid="input-register-guardian-phone" />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={registerForm.control}
+                            name="guardianConsentGiven"
+                            render={({ field }) => (
+                              <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                <FormControl>
+                                  <Checkbox 
+                                    checked={field.value} 
+                                    onCheckedChange={field.onChange}
+                                    data-testid="checkbox-guardian-consent"
+                                  />
+                                </FormControl>
+                                <div className="space-y-1 leading-none">
+                                  <FormLabel className="text-sm font-normal">
+                                    I am the parent/guardian and I consent to this minor receiving an online consultation.
+                                  </FormLabel>
+                                  <FormMessage />
+                                </div>
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                      )}
+                      
+                      <FormField
+                        control={registerForm.control}
+                        name="consentGiven"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                            <FormControl>
+                              <Checkbox 
+                                checked={field.value} 
+                                onCheckedChange={field.onChange}
+                                data-testid="checkbox-consent"
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel className="text-sm font-normal">
+                                I consent to an online consultation and to sharing my information with the doctor for medical advice. *
+                              </FormLabel>
+                              <FormMessage />
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <div className="p-3 bg-muted rounded-md flex items-center gap-2">
+                        <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+                        <p className="text-xs text-muted-foreground">
+                          Not for emergencies. If you have a medical emergency, please call emergency services.
+                        </p>
+                      </div>
+                      
                       <Button type="submit" className="w-full" disabled={isLoading} data-testid="button-register">
                         {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
                         Create Account

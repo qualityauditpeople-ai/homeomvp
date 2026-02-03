@@ -22,8 +22,16 @@ export const patients = pgTable("patients", {
   email: text("email").unique(),
   phone: text("phone").notNull().unique(),
   age: integer("age"),
+  dateOfBirth: text("date_of_birth"),
   gender: text("gender"),
   password: text("password").notNull(),
+  consentGiven: boolean("consent_given").default(false),
+  consentTimestamp: timestamp("consent_timestamp"),
+  guardianName: text("guardian_name"),
+  guardianPhone: text("guardian_phone"),
+  guardianConsentGiven: boolean("guardian_consent_given").default(false),
+  guardianConsentTimestamp: timestamp("guardian_consent_timestamp"),
+  languagePreference: text("language_preference").default("english"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -71,8 +79,28 @@ export const doctorVerificationReviews = pgTable("doctor_verification_reviews", 
   doctorId: varchar("doctor_id").references(() => doctors.id).notNull(),
   adminId: varchar("admin_id").references(() => adminUsers.id).notNull(),
   decision: text("decision").notNull(),
+  reason: text("reason"),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const doctorNotifications = pgTable("doctor_notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  doctorId: varchar("doctor_id").references(() => doctors.id).notNull(),
+  type: text("type").notNull(),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  isRead: boolean("is_read").default(false),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const platformConfig = pgTable("platform_config", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  key: text("key").notNull().unique(),
+  value: text("value").notNull(),
+  description: text("description"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const doctorAvailability = pgTable("doctor_availability", {
@@ -130,10 +158,14 @@ export const prescriptions = pgTable("prescriptions", {
   doctorId: varchar("doctor_id").references(() => doctors.id).notNull(),
   version: integer("version").default(1).notNull(),
   isDraft: boolean("is_draft").default(true),
+  isLocked: boolean("is_locked").default(false),
   medicines: jsonb("medicines").notNull(),
   advice: text("advice"),
+  expectedImprovementTimeline: text("expected_improvement_timeline"),
   followUpDate: timestamp("follow_up_date"),
   pdfUrl: text("pdf_url"),
+  revisionReason: text("revision_reason"),
+  previousVersionId: varchar("previous_version_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   submittedAt: timestamp("submitted_at"),
 });
@@ -211,6 +243,8 @@ export type AiOutput = typeof aiOutputs.$inferSelect;
 export type MedicineOrder = typeof medicineOrders.$inferSelect;
 export type PharmacyPartner = typeof pharmacyPartners.$inferSelect;
 export type AuditLog = typeof auditLogs.$inferSelect;
+export type DoctorNotification = typeof doctorNotifications.$inferSelect;
+export type PlatformConfig = typeof platformConfig.$inferSelect;
 
 export const loginSchema = z.object({
   email: z.string().email(),
@@ -223,7 +257,12 @@ export const patientRegisterSchema = z.object({
   email: z.string().email().optional(),
   password: z.string().min(6),
   age: z.number().min(1).max(120).optional(),
+  dateOfBirth: z.string().optional(),
   gender: z.string().optional(),
+  consentGiven: z.boolean(),
+  guardianName: z.string().optional(),
+  guardianPhone: z.string().optional(),
+  guardianConsentGiven: z.boolean().optional(),
 });
 
 export const doctorRegisterSchema = z.object({
