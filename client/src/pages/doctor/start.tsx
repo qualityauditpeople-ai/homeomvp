@@ -50,14 +50,13 @@ export default function DoctorStart() {
       const res = await apiRequest("POST", "/api/auth/doctor/login", values);
       const data = await res.json();
       setUser(data.user);
+      toast({ title: "Welcome back, Doctor!", description: "Logged in successfully." });
       
       if (!data.user.profileComplete) {
-        navigate("/doctor/onboarding");
+        window.location.href = "/doctor/onboarding";
       } else {
-        navigate("/doctor/dashboard");
+        window.location.href = "/doctor/dashboard";
       }
-      
-      toast({ title: "Welcome back, Doctor!", description: "Logged in successfully." });
     } catch (error: any) {
       toast({ title: "Login failed", description: error.message, variant: "destructive" });
     } finally {
@@ -72,7 +71,7 @@ export default function DoctorStart() {
       const data = await res.json();
       setUser(data.user);
       toast({ title: "Welcome to HomeoHealth!", description: "Please complete your profile." });
-      navigate("/doctor/onboarding");
+      window.location.href = "/doctor/onboarding";
     } catch (error: any) {
       toast({ title: "Registration failed", description: error.message, variant: "destructive" });
     } finally {

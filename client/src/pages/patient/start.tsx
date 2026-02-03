@@ -54,7 +54,7 @@ export default function PatientStart() {
       const data = await res.json();
       setUser(data.user);
       toast({ title: "Welcome back!", description: "Logged in successfully." });
-      navigate("/patient/app");
+      window.location.href = "/patient/app";
     } catch (error: any) {
       toast({ title: "Login failed", description: error.message, variant: "destructive" });
     } finally {
@@ -74,7 +74,7 @@ export default function PatientStart() {
       const data = await res.json();
       setUser(data.user);
       toast({ title: "Welcome to HomeoHealth!", description: "Account created successfully." });
-      navigate("/patient/app");
+      window.location.href = "/patient/app";
     } catch (error: any) {
       toast({ title: "Registration failed", description: error.message, variant: "destructive" });
     } finally {

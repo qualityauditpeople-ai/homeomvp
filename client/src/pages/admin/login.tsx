@@ -37,7 +37,8 @@ export default function AdminLogin() {
       const data = await res.json();
       setUser(data.user);
       toast({ title: "Welcome, Admin!", description: "Logged in successfully." });
-      navigate("/admin/dashboard");
+      // Use full page navigation to ensure auth state is properly initialized
+      window.location.href = "/admin/dashboard";
     } catch (error: any) {
       toast({ title: "Login failed", description: error.message, variant: "destructive" });
     } finally {
