@@ -1,0 +1,136 @@
+You are a senior full-stack engineer building an MVP for a “WhatsApp-first Homeopathy Consultation” platform with a Practo-style doctor onboarding + verification flow. Build a working, runnable MVP in this Replit workspace.
+
+GOALS (MVP)
+1) Patient journey (web + WhatsApp-simulated):
+   - Patient enters via link/QR/CTA -> Welcome message -> Registration -> Menu buttons:
+     a) Fresh Consultation
+     b) Follow-up Consultation
+     c) Speak to Doctor
+   - Fresh consultation: capture chief complaint, ask adaptive follow-up questions, generate a structured “case summary” and AI draft prescription (doctor-only), then assign a doctor.
+   - Patient sees doctor options: chat/call/video (MVP: chat + “call/video” as placeholder links).
+   - Doctor consults and submits final prescription.
+   - Patient must pay to unlock prescription (MVP: Razorpay test mode OR a mock payment provider with webhook simulation). Only after verified payment, send/download prescription PDF.
+   - Offer medicine order (MVP: simple order record + “assign to nearest partner pharmacy” stub).
+   - Schedule follow-up date + reminder stub.
+
+2) Doctor onboarding (Practo-style) + verification:
+   - Doctors sign up via web with OTP-like mock verification (email/phone code).
+   - Step wizard: Profile -> Registration details -> Document upload -> Submit for review.
+   - Admin verifies: Approve / Reject / Request changes.
+   - Only VERIFIED doctors become ACTIVE and eligible for assignment.
+   - Doctors have availability slots, consultation fees, languages, and consult modes.
+
+3) Admin Console:
+   - Admin login.
+   - Doctor verification queue with document viewer, decision actions, notes.
+   - Manage doctors (activate/suspend), set fees bounds (optional), view basic stats.
+   - Pharmacy partners list (MVP minimal).
+
+CHANNELS
+- MVP must run as a web app first.
+- WhatsApp should be “simulated” inside the web app as a chat UI to prove the state machine and messaging. Keep the code ready to later swap to WhatsApp Cloud API webhooks.
+
+TECH STACK (use exactly this)
+- Next.js (App Router) + TypeScript for the full web app (patient web/PWA + doctor console + admin console)
+- Tailwind CSS for styling
+- Prisma ORM + PostgreSQL (use Replit DB or a local Postgres; if not available, fallback to SQLite but keep Prisma schema compatible with Postgres)
+- Server actions or API routes for backend
+- Zod for validation
+- PDF generation for prescriptions using a Node library (pdf-lib or puppeteer HTML->PDF). Prefer pdf-lib to keep simple.
+- Authentication: NextAuth or a minimal JWT session system with role-based access (patient/doctor/admin). Use secure cookies in dev.
+
+AI / LOGIC (no external paid AI required)
+- Implement the “AI assistant” as deterministic logic first:
+  - IntakeQuestioner: ask 6-10 structured follow-up questions based on chief complaint category keywords (urinary, respiratory, skin, GI, pain, fever, mental, etc.)
+  - Summarizer: produce a structured case JSON (complaint, onset, duration, modalities, associated symptoms, past history, meds, allergies, red flags).
+  - DraftPrescription: produce a “draft” remedy suggestion list (top 3) with generic reasoning placeholders. IMPORTANT: label as “Doctor-only draft; requires approval”.
+- Do NOT provide real medical claims; keep remedy list as configurable placeholders and include “doctor must finalize”. Include safety “red flag” detection rule: if severe symptoms keywords exist, show emergency warning.
+
+CORE ARCHITECTURE
+Implement a Conversation Orchestrator as a state machine:
+States include:
+NEW_LEAD, WELCOME_SHOWN, REGISTRATION_PENDING, REGISTERED, MENU_SHOWN,
+FRESH_CC_CAPTURED, FRESH_QA_IN_PROGRESS, CASE_READY_WAITING_DOCTOR_ASSIGN,
+DOCTOR_ASSIGNED, CONSULT_IN_PROGRESS, PRESCRIPTION_READY_PAYMENT_PENDING,
+PAYMENT_SUCCESS_PRESCRIPTION_RELEASED, MEDICINE_ORDER_OFFERED, DELIVERY_IN_PROGRESS,
+FOLLOW_UP_SCHEDULED.
+
+Every patient message/button event advances the state. Persist state in DB.
+
+DATABASE (Prisma schema must include)
+- Patient, Doctor, AdminUser
+- Case (consultation case)
+- Message (chat messages)
+- IntakeAnswer
+- AiOutput (summary JSON, draft prescription JSON)
+- Prescription (versioned)
+- Payment (status, gatewayRef, verifiedAt)
+- MedicineOrder
+- PharmacyPartner
+- DoctorDocuments (degree, registration cert, ID)
+- DoctorVerificationReview (admin decisions)
+- DoctorAvailability
+- AuditLog (immutable-ish logs)
+
+UI PAGES
+Patient:
+- /patient/start (welcome, registration)
+- /patient/app (menu + chat-style intake UI, payment, prescription view/download, order medicine)
+Doctor:
+- /doctor/onboarding (wizard)
+- /doctor/dashboard (queue)
+- /doctor/case/[id] (case view: summary + transcript + draft + prescription editor + submit)
+Admin:
+- /admin/login
+- /admin/doctors/verifications (queue)
+- /admin/doctors/[id] (review, approve/reject/request changes)
+- /admin/pharmacies (simple CRUD)
+
+PAYMENTS (MVP)
+Implement “MockPay”:
+- Patient clicks Pay -> creates a Payment record PENDING and shows a “Simulate success” button.
+- Clicking simulate triggers a server route that marks payment VERIFIED and triggers prescription release.
+Keep code modular to later swap to Razorpay/Cashfree.
+
+PRESCRIPTION PDF
+- After doctor submits final prescription, generate PDF with:
+  - Clinic branding placeholders
+  - Patient name/age/sex, date
+  - Doctor name + “Verified”
+  - Medicines (remedy/potency/dose/frequency/duration)
+  - Advice + follow-up date
+- Store PDF to local /public or blob storage abstraction.
+
+ASSIGNMENT LOGIC
+- Assign to first ACTIVE doctor who is available now and has capacity < N.
+- If none, put case into waiting queue and show patient “ETA”.
+
+SECURITY / RBAC
+- Patients can only access their own cases.
+- Doctors can only access assigned cases.
+- Admin can access all.
+- Log all actions in AuditLog (doctor submit, admin approve, payment verify).
+
+ACCEPTANCE TESTS (must demonstrate)
+1) Create an admin user (seed).
+2) Doctor signs up -> fills onboarding -> uploads docs -> submits.
+3) Admin reviews doctor -> approves -> doctor becomes ACTIVE.
+4) Patient registers -> starts fresh consult -> completes Q&A -> case created -> assigned doctor.
+5) Doctor sees case -> edits prescription -> submits -> patient sees “Pay to unlock”.
+6) Patient simulates payment success -> prescription PDF becomes downloadable.
+7) Patient can place medicine order -> order recorded and shown with “pharmacy assigned”.
+
+DELIVERABLES
+- A running Next.js app with all pages working.
+- Prisma schema + migration.
+- Seed script to create admin and sample doctor/patient for testing.
+- A README with setup instructions and demo steps.
+
+IMPORTANT STYLE REQUIREMENTS
+- Keep UI clean, like a healthcare app. Use Tailwind cards, readable typography, simple buttons.
+- Add “Verified Doctor” badge and disclaimers in UI.
+- Include progress indicator during intake (“Question 3 of 8”).
+- Add skip option for sensitive questions.
+- Add a follow-up flow that references last case and asks 3 short questions.
+
+Now implement it. Start by scaffolding Next.js + Prisma, then DB schema, then RBAC/auth, then onboarding, then patient flow, then doctor console, then payments + PDF, then admin review. Provide the full code in the repo and ensure it runs.
