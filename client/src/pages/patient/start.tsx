@@ -298,11 +298,16 @@ export default function PatientStart() {
           </div>
         </div>
 
-        <div className="mt-8 text-center">
+        <div className="mt-8 text-center space-y-2">
           <p className="text-sm text-muted-foreground">
             Are you a doctor?{" "}
             <Link href="/doctor" className="text-primary font-medium hover:underline">
               Join as a practitioner
+            </Link>
+          </p>
+          <p className="text-sm text-muted-foreground">
+            <Link href="/admin/login" className="text-muted-foreground hover:text-primary hover:underline" data-testid="link-admin-login">
+              Admin Login
             </Link>
           </p>
         </div>
