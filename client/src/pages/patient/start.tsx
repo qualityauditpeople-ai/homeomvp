@@ -1,0 +1,312 @@
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Heart, Leaf, Shield, Clock, MessageCircle, Phone, Video, ArrowRight, Loader2 } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useAuth } from "@/lib/auth";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+const loginSchema = z.object({
+  phone: z.string().min(10, "Enter valid phone number"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+const registerSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  phone: z.string().min(10, "Enter valid phone number"),
+  email: z.string().email("Enter valid email").optional().or(z.literal("")),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  age: z.string().optional(),
+  gender: z.string().optional(),
+});
+
+type LoginValues = z.infer<typeof loginSchema>;
+type RegisterValues = z.infer<typeof registerSchema>;
+
+export default function PatientStart() {
+  const [, navigate] = useLocation();
+  const { setUser } = useAuth();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const loginForm = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { phone: "", password: "" },
+  });
+
+  const registerForm = useForm<RegisterValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { name: "", phone: "", email: "", password: "", age: "", gender: "" },
+  });
+
+  const onLogin = async (values: LoginValues) => {
+    setIsLoading(true);
+    try {
+      const res = await apiRequest("POST", "/api/auth/patient/login", values);
+      const data = await res.json();
+      setUser(data.user);
+      toast({ title: "Welcome back!", description: "Logged in successfully." });
+      navigate("/patient/app");
+    } catch (error: any) {
+      toast({ title: "Login failed", description: error.message, variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const onRegister = async (values: RegisterValues) => {
+    setIsLoading(true);
+    try {
+      const payload = {
+        ...values,
+        age: values.age ? parseInt(values.age) : undefined,
+        email: values.email || undefined,
+      };
+      const res = await apiRequest("POST", "/api/auth/patient/register", payload);
+      const data = await res.json();
+      setUser(data.user);
+      toast({ title: "Welcome to HomeoHealth!", description: "Account created successfully." });
+      navigate("/patient/app");
+    } catch (error: any) {
+      toast({ title: "Registration failed", description: error.message, variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-primary/5 via-background to-background">
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        <div className="text-center mb-12">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary mb-6">
+            <Heart className="w-10 h-10 text-primary-foreground" />
+          </div>
+          <h1 className="text-4xl font-bold tracking-tight mb-4">HomeoHealth</h1>
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            Experience personalized homeopathic consultations with verified doctors from the comfort of your home.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 mb-12">
+          <Card className="border-0 shadow-sm bg-card/50">
+            <CardContent className="pt-6 text-center">
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                <Leaf className="w-6 h-6 text-primary" />
+              </div>
+              <h3 className="font-semibold mb-2">Natural Remedies</h3>
+              <p className="text-sm text-muted-foreground">
+                Gentle, holistic treatments that work with your body's natural healing abilities.
+              </p>
+            </CardContent>
+          </Card>
+          
+          <Card className="border-0 shadow-sm bg-card/50">
+            <CardContent className="pt-6 text-center">
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                <Shield className="w-6 h-6 text-primary" />
+              </div>
+              <h3 className="font-semibold mb-2">Verified Doctors</h3>
+              <p className="text-sm text-muted-foreground">
+                All practitioners are licensed and verified with credentials you can trust.
+              </p>
+            </CardContent>
+          </Card>
+          
+          <Card className="border-0 shadow-sm bg-card/50">
+            <CardContent className="pt-6 text-center">
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                <Clock className="w-6 h-6 text-primary" />
+              </div>
+              <h3 className="font-semibold mb-2">Quick Consults</h3>
+              <p className="text-sm text-muted-foreground">
+                Get personalized treatment plans in minutes, not days.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="max-w-md mx-auto">
+          <Card className="shadow-lg">
+            <CardHeader className="text-center pb-4">
+              <CardTitle>Get Started</CardTitle>
+              <CardDescription>Login or create an account to begin your consultation</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Tabs defaultValue="login" className="w-full">
+                <TabsList className="grid w-full grid-cols-2 mb-6">
+                  <TabsTrigger value="login" data-testid="tab-login">Login</TabsTrigger>
+                  <TabsTrigger value="register" data-testid="tab-register">Register</TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="login">
+                  <Form {...loginForm}>
+                    <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
+                      <FormField
+                        control={loginForm.control}
+                        name="phone"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Phone Number</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Enter your phone number" {...field} data-testid="input-login-phone" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={loginForm.control}
+                        name="password"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Password</FormLabel>
+                            <FormControl>
+                              <Input type="password" placeholder="Enter password" {...field} data-testid="input-login-password" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button type="submit" className="w-full" disabled={isLoading} data-testid="button-login">
+                        {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                        Login
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </form>
+                  </Form>
+                </TabsContent>
+                
+                <TabsContent value="register">
+                  <Form {...registerForm}>
+                    <form onSubmit={registerForm.handleSubmit(onRegister)} className="space-y-4">
+                      <FormField
+                        control={registerForm.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Full Name</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Your full name" {...field} data-testid="input-register-name" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={registerForm.control}
+                        name="phone"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Phone Number</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Your phone number" {...field} data-testid="input-register-phone" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={registerForm.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Email (Optional)</FormLabel>
+                            <FormControl>
+                              <Input type="email" placeholder="your@email.com" {...field} data-testid="input-register-email" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={registerForm.control}
+                        name="password"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Password</FormLabel>
+                            <FormControl>
+                              <Input type="password" placeholder="Create a password" {...field} data-testid="input-register-password" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={registerForm.control}
+                          name="age"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Age (Optional)</FormLabel>
+                              <FormControl>
+                                <Input type="number" placeholder="Age" {...field} data-testid="input-register-age" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={registerForm.control}
+                          name="gender"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Gender (Optional)</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Gender" {...field} data-testid="input-register-gender" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      <Button type="submit" className="w-full" disabled={isLoading} data-testid="button-register">
+                        {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                        Create Account
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </form>
+                  </Form>
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="mt-12 text-center">
+          <p className="text-sm text-muted-foreground mb-4">Consult via multiple channels</p>
+          <div className="flex justify-center gap-6">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <MessageCircle className="w-5 h-5" />
+              <span className="text-sm">Chat</span>
+            </div>
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Phone className="w-5 h-5" />
+              <span className="text-sm">Call</span>
+            </div>
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Video className="w-5 h-5" />
+              <span className="text-sm">Video</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 text-center">
+          <p className="text-sm text-muted-foreground">
+            Are you a doctor?{" "}
+            <Link href="/doctor" className="text-primary font-medium hover:underline">
+              Join as a practitioner
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
